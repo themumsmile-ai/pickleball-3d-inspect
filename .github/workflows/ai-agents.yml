@@ -1,0 +1,139 @@
+name: Multi-Agent Auto Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "รายละเอียดงานที่ต้องการให้ AI ทำ"
+        required: true
+        type: string
+      tier:
+        description: "เลือกระดับความยากเพื่อประหยัด Token"
+        required: true
+        default: "tier2"
+        type: choice
+        options:
+          - tier1
+          - tier2
+          - tier3
+      target_files:
+        description: "ไฟล์หรือโฟลเดอร์เป้าหมาย (คั่นด้วยคอมมา)"
+        required: true
+        default: "index.html"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  GEMINI_MODEL: "gemini-4-neon"
+  ASTRA_MODEL: "gpt-6.3-astra"
+
+jobs:
+  run-agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Codex & Gemini CLI
+        run: |
+          npm install -g @openai/codex @google/gemini-cli
+
+      - name: Configure Codex Token-Saving Profiles
+        run: |
+          mkdir -p ~/.codex
+          cat <<EOF > ~/.codex/config.toml
+          model = "${ASTRA_MODEL}"
+          reasoning_effort = "medium"
+          approval_policy = "never"
+
+          [profiles.fast]
+          model = "${ASTRA_MODEL}"
+          reasoning_effort = "low"
+
+          [profiles.std]
+          model = "${ASTRA_MODEL}"
+          reasoning_effort = "medium"
+
+          [profiles.deep]
+          model = "${ASTRA_MODEL}"
+          reasoning_effort = "high"
+          EOF
+
+      - name: Phase 1 - Gemini 4 Neon Planning (Tier 2 & 3 Only)
+        if: inputs.tier != 'tier1'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TASK_INPUT: ${{ inputs.task }}
+          TARGET_FILES: ${{ inputs.target_files }}
+          TIER_LEVEL: ${{ inputs.tier }}
+        run: |
+          gemini -m "$GEMINI_MODEL" --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
+
+      - name: Phase 2 - GPT-6.3 Astra Execution
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TASK_INPUT: ${{ inputs.task }}
+          TARGET_FILES: ${{ inputs.target_files }}
+          TIER_LEVEL: ${{ inputs.tier }}
+        run: |
+          if [ "$TIER_LEVEL" = "tier1" ]; then
+            codex exec -p fast --full-auto "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
+          elif [ "$TIER_LEVEL" = "tier2" ]; then
+            codex exec -p std --full-auto "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
+          else
+            codex exec -p deep --full-auto "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
+          fi
+
+      - name: Phase 3 - Gemini 4 Neon Audit (Tier 2 & 3 Only)
+        if: inputs.tier != 'tier1'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          gemini -m "$GEMINI_MODEL" --yolo -p "อ่าน HANDOFF.md และรัน git diff เทียบกับ SPEC.md ตรวจหาบั๊กหรืออาการหยุดงานเร็ว แล้วเขียนสรุปผล (PASS หรือจุดที่ต้องแก้) ลงไฟล์ REVIEW.md ไม่เกิน 8 บรรทัด"
+
+      - name: Create Branch and Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TASK_INPUT: ${{ inputs.task }}
+          TIER_LEVEL: ${{ inputs.tier }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "ไม่มีไฟล์ถูกแก้ไข ข้ามการสร้าง Pull Request"
+            exit 0
+          fi
+
+          BRANCH="ai/${TIER_LEVEL}-run-${{ github.run_number }}"
+          git config user.name "AI Agents Bot"
+          git config user.email "actions@github.com"
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "ai(${TIER_LEVEL}): ${TASK_INPUT}"
+          git push -u origin "$BRANCH"
+
+          {
+            echo "## งานที่สั่ง (${TIER_LEVEL})"
+            echo "${TASK_INPUT}"
+            echo ""
+            echo "## สรุปจาก GPT-6.3 Astra (HANDOFF.md)"
+            cat HANDOFF.md 2>/dev/null || echo "- ไม่มีข้อมูล -"
+            echo ""
+            echo "## ผลตรวจจาก Gemini 4 Neon (REVIEW.md)"
+            cat REVIEW.md 2>/dev/null || echo "- ข้ามขั้นตอนตรวจ (Tier 1) -"
+          } > pr_body.md
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "AI [${TIER_LEVEL}]: ${TASK_INPUT}" \
+            --body-file pr_body.md
