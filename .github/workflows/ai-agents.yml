@@ -27,6 +27,7 @@ permissions:
   pull-requests: write
 
 env:
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
   ASTRA_MODEL: "gpt-6.3-astra"
   GEMINI_CLI_TRUST_WORKSPACE: "true"
 
@@ -72,6 +73,7 @@ jobs:
 
       - name: Phase 1 - Gemini Planning (Tier 2 & 3 Only)
         if: inputs.tier != 'tier1'
+        timeout-minutes: 3
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
@@ -79,7 +81,7 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
-          gemini --skip-trust --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
+          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
 
       - name: Phase 2 - GPT-6.3 Astra Execution
         env:
@@ -98,11 +100,12 @@ jobs:
 
       - name: Phase 3 - Gemini Audit (Tier 2 & 3 Only)
         if: inputs.tier != 'tier1'
+        timeout-minutes: 3
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
         run: |
-          gemini --skip-trust --yolo -p "อ่าน HANDOFF.md และรัน git diff เทียบกับ SPEC.md ตรวจหาบั๊กหรืออาการหยุดงานเร็ว แล้วเขียนสรุปผล (PASS หรือจุดที่ต้องแก้) ลงไฟล์ REVIEW.md ไม่เกิน 8 บรรทัด"
+          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน HANDOFF.md และรัน git diff เทียบกับ SPEC.md ตรวจหาบั๊กหรืออาการหยุดงานเร็ว แล้วเขียนสรุปผล (PASS หรือจุดที่ต้องแก้) ลงไฟล์ REVIEW.md ไม่เกิน 8 บรรทัด"
 
       - name: Create Branch and Pull Request
         env:
