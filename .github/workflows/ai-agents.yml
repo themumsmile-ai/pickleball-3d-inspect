@@ -50,26 +50,24 @@ jobs:
         run: |
           npm install -g @openai/codex @google/gemini-cli
 
-      - name: Configure Codex Token-Saving Profiles
+      - name: Configure Codex
+        env:
+          TIER_LEVEL: ${{ inputs.tier }}
         run: |
           mkdir -p ~/.codex
+          if [ "$TIER_LEVEL" = "tier1" ]; then
+            EFFORT="low"
+          elif [ "$TIER_LEVEL" = "tier2" ]; then
+            EFFORT="medium"
+          else
+            EFFORT="high"
+          fi
+
           cat <<EOF > ~/.codex/config.toml
           model = "${ASTRA_MODEL}"
-          model_reasoning_effort = "medium"
+          model_reasoning_effort = "${EFFORT}"
           approval_policy = "never"
           sandbox_mode = "workspace-write"
-
-          [profiles.fast]
-          model = "${ASTRA_MODEL}"
-          model_reasoning_effort = "low"
-
-          [profiles.std]
-          model = "${ASTRA_MODEL}"
-          model_reasoning_effort = "medium"
-
-          [profiles.deep]
-          model = "${ASTRA_MODEL}"
-          model_reasoning_effort = "high"
           EOF
 
       - name: Phase 1 - Gemini Planning (Tier 2 & 3 Only)
@@ -82,9 +80,14 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::ไม่พบค่า GEMINI_API_KEY ใน GitHub Secrets"
+            exit 1
+          fi
           gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
 
       - name: Phase 2 - GPT-6.3 Astra Execution
+        timeout-minutes: 8
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -92,6 +95,11 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::ไม่พบค่า OPENAI_API_KEY ใน GitHub Secrets"
+            exit 1
+          fi
+
           HELP=$(codex exec --help 2>&1 || true)
           EXTRA_FLAGS=""
           if echo "$HELP" | grep -q -- "--dangerously-bypass-approvals-and-sandbox"; then
@@ -101,11 +109,11 @@ jobs:
           fi
 
           if [ "$TIER_LEVEL" = "tier1" ]; then
-            codex exec -p fast $EXTRA_FLAGS "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
+            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
           elif [ "$TIER_LEVEL" = "tier2" ]; then
-            codex exec -p std $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
+            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
           else
-            codex exec -p deep $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
+            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
           fi
 
       - name: Phase 3 - Gemini Audit (Tier 2 & 3 Only)
@@ -129,11 +137,19 @@ jobs:
           fi
 
           BRANCH="ai/${TIER_LEVEL}-run-${{ github.run_number }}"
+          PR_TITLE=$(node -e 'console.log(process.argv[1].replace(/\s+/g, " ").trim().slice(0, 120))' "AI [${TIER_LEVEL}]: ${TASK_INPUT}")
+
           git config user.name "AI Agents Bot"
           git config user.email "actions@github.com"
           git checkout -b "$BRANCH"
           git add -A
-          git commit -m "ai(${TIER_LEVEL}): ${TASK_INPUT}"
+
+          if git diff --cached --quiet; then
+            echo "ไม่มีการเปลี่ยนแปลงที่พร้อม Commit ข้ามการสร้าง Pull Request"
+            exit 0
+          fi
+
+          git commit -m "$PR_TITLE"
           git push -u origin "$BRANCH"
 
           {
@@ -150,5 +166,5 @@ jobs:
           gh pr create \
             --base main \
             --head "$BRANCH" \
-            --title "AI [${TIER_LEVEL}]: ${TASK_INPUT}" \
+            --title "$PR_TITLE" \
             --body-file pr_body.md
