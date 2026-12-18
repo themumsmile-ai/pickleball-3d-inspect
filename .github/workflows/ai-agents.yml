@@ -27,7 +27,7 @@ permissions:
   pull-requests: write
 
 env:
-  GEMINI_MODEL: "gemini-2.5-flash"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
   ASTRA_MODEL: "gpt-6.3-astra"
   GEMINI_CLI_TRUST_WORKSPACE: "true"
 
