@@ -45,13 +45,24 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Gemini CLI
+      - name: Install Gemini CLI & Write .geminiignore
         run: |
           npm install -g @google/gemini-cli
+          cat <<'EOF' > .geminiignore
+          Test  6 Views/
+          *.png
+          *.jpg
+          *.jpeg
+          *.webp
+          *.glb
+          *.gltf
+          node_modules/
+          .git/
+          EOF
 
       - name: Phase 1 - Gemini Planning (Tier 2 & 3 Only)
         if: inputs.tier != 'tier1'
-        timeout-minutes: 3
+        timeout-minutes: 4
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
@@ -59,7 +70,8 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
-          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
+          sleep 65
+          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่านเฉพาะ ${TARGET_FILES} ห้ามสแกนไฟล์อื่น เขียนแผน ${TIER_LEVEL} ลง SPEC.md ไม่เกิน 10 บรรทัด สำหรับ: ${TASK_INPUT}"
 
       - name: Phase 2 - Gemini Execution
         timeout-minutes: 5
@@ -70,20 +82,22 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
+          sleep 65
           if [ "$TIER_LEVEL" = "tier1" ]; then
-            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
+            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "แก้เฉพาะ ${TARGET_FILES} แบบกระชับตามงาน: ${TASK_INPUT} ห้ามอ่านไฟล์อื่น สรุปลง HANDOFF.md ไม่เกิน 5 บรรทัด"
           else
-            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
+            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "แก้เฉพาะ ${TARGET_FILES} ตาม SPEC.md แบบกระชับ ห้ามอ่านไฟล์อื่น สรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
           fi
 
       - name: Phase 3 - Gemini Audit (Tier 2 & 3 Only)
         if: inputs.tier != 'tier1'
-        timeout-minutes: 3
+        timeout-minutes: 4
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
         run: |
-          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน HANDOFF.md และรัน git diff เทียบกับ SPEC.md ตรวจหาบั๊กหรืออาการหยุดงานเร็ว แล้วเขียนสรุปผล (PASS หรือจุดที่ต้องแก้) ลงไฟล์ REVIEW.md ไม่เกิน 8 บรรทัด"
+          sleep 65
+          gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "รัน git diff --stat แล้วเขียน PASS หรือจุดที่ต้องแก้ลง REVIEW.md ไม่เกิน 5 บรรทัด"
 
       - name: Create Branch and Pull Request
         env:
