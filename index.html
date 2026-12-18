@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickleball Club &amp; Cafe | รายงานตรวจแบบ</title>
+<style>[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#173d34;font:16px/1.7 Tahoma,Arial,sans-serif}
+main,nav,header>div{width:min(1180px,92%);margin:auto}
+nav, .bar, .stats, .filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:18px 0}nav strong{margin-right:auto}nav strong:before{content:"";display:inline-block;width:24px;height:16px;background:#bc502e;border-radius:20px 20px 0 0;margin-right:9px}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+header{background:#103c32;color:white;padding:48px 0}
+header>div{display:grid;grid-template-columns:3fr 2fr;gap:30px;align-items:center}
+small,.num{font:bold 12px Arial;letter-spacing:1.7px;color:#a23d21;text-transform:uppercase}
+header small{color:#ffb497}h1{font:600 clamp(31px,4vw,54px)/1.1 Georgia;margin:14px 0}
+p,h2,h3,h4{margin:6px 0}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:21px;line-height:1.5}
+.stats{gap:8px;margin-top:12px}.stats div{flex:1;background:#ffffff12;padding:14px;border-radius:10px;border-top:3px solid #ff986f}.stats div+div{border-color:#f3cc7c}.stats div:last-child{border-color:#94ceb1}
+.stats b{display:block;font: bold 36px Arial}
+aside{padding:18px 22px;background:#fce7dc;border-left:4px solid #b74622;color:#72321e}
+section{margin:48px 0}.bar{justify-content:space-between;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+article,.sheet{background:white;border:1px solid #d9dfd9;border-radius:16px;overflow:hidden}
+.pad{padding:22px}button{cursor:pointer;color:inherit;font:inherit;border:1px solid #ccd5cf;background:white;padding:6px 15px;border-radius:30px}
+.photo{position:relative;display:block;border:0;padding:0;width:100%;border-radius:0;background:#e8ede7}
+img{display:block;width:100%;height:auto}.photo span,dialog button{position:absolute;right:12px;bottom:12px;background:#103c32;color:white;border-radius:24px;padding:5px 13px;font-size:14px}
+.photo:hover span,button[aria-pressed=true],.filters button:hover{background:#a83f20;color:white}
+summary{cursor:pointer;font-weight:bold;padding:10px 0}ul{padding-left:21px;margin:0;color:#40574e}li{margin-bottom:9px}
+h4{margin-top:18px}.issue,label{display:flex;gap:12px;align-items:baseline;border-top:1px solid #e4e8e4;padding:14px 0}
+.tag{font:bold 12px Arial;min-width:62px;text-align:center;padding:5px 7px;border-radius:6px}
+.High{color:#992d14;background:#ffe3da}.Medium{color:#795006;background:#fff0c8}.Low{color:#16573b;background:#d8f1e3}
+.sheet{overflow:auto}table{border-collapse:collapse;width:100%;min-width:970px;text-align:left;font-size:15px}
+th,td{padding:14px;border-bottom:1px solid #e4e8e4;vertical-align:top}th{background:#e8eee8}thead th{background:#164639;color:white}tbody th{position:sticky;left:0}td.hot{background:#fff0e8;color:#892f14}
+.filters{gap:6px}input{accent-color:#15543d;width:19px;height:19px;flex:none;align-self:flex-start;margin-top:5px}label{cursor:pointer}label:has(:checked){color:#63766c;background:#f3f9f4}label small{display:block;margin:5px 0}progress{width:100%;accent-color:#b84d2c}dialog{border:none;padding:0;background:transparent;max-width:96vw}dialog img{max-height:90vh;object-fit:contain;width:auto;max-width:96vw}dialog::backdrop{background:#071d19ed}
+@media(max-width:850px){header>div,.grid{grid-template-columns:1fr}nav{font-size:14px}nav strong{width:100%}.pad{padding:16px}header{padding:28px 0}.issue,label{gap:7px}.filters button{padding:5px 10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+body{display:grid;grid-template-columns:52% 48%;align-items:start}
+#report{min-width:0}
+.grid,header>div{grid-template-columns:1fr}
+header{padding:26px 0}h1{font-size:clamp(29px,3vw,48px)}
+#viewer{position:sticky;top:0;height:100vh;background:#dfe8ee;display:flex;flex-direction:column;isolation:isolate}
+#viewer.full,#viewer:fullscreen{position:fixed;inset:0;height:100dvh;width:100%;z-index:20}
+#stage{position:relative;flex:1;overflow:hidden;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.tools{padding:12px;background:#f9faf7;border-bottom:1px solid #ced6d0}
+.tools>div{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.tools>div+div{margin-top:8px}
+.tools button,.jump{font-size:13px;padding:5px 9px;font-weight:bold}
+#angles button{flex:1;border-radius:8px;padding-inline:0}
+.tools button[aria-pressed=true]{background:#17463b;color:white}
+#hud{padding:12px 16px;background:#143b33;color:white;font-size:14px;max-height:24%;overflow:auto}
+#stage .pin{position:absolute;top:0;left:0;width:32px;height:32px;padding:0;background:var(--tone);color:white;border:2px solid white;font:bold 13px Arial;box-shadow:0 2px 8px #0005,0 0 15px var(--tone)}
+.pin:hover,.pin[aria-pressed=true]{outline:3px solid #193b31;z-index:1}
+#north{position:absolute;right:14px;top:14px;background:#ffffffdc;border-radius:50%;width:44px;text-align:center;font:bold 14px/44px Arial;pointer-events:none}
+.jump{float:right;background:#ecf3ef}
+.issue.focus,label.focus{background:#fff0d7;box-shadow:inset 4px 0 #c34d22;padding-left:10px}
+@media(max-width:1023px){
+body{display:block}#viewer{position:relative;height:50vh}
+.tools{padding:6px}.tools button{font-size:clamp(10px,2.8vw,13px);padding:4px}.tools strong{font-size:13px}
+#hud{font-size:12px;padding:5px 10px}#stage .pin{width:25px;height:25px;font-size:11px}
+}
+</style>
+<div id="viewer">
+<div class="tools">
+<div><strong>มุมมอง 6 Views</strong><button id="reset">↺ Reset View</button><button id="expand">⛶ เต็มจอ</button></div>
+<div id="angles"><button>Overview</button><button>View 1</button><button>View 2</button><button>View 3</button><button>View 4</button><button>View 5</button><button>View 6</button></div>
+<div><button id="xray" aria-pressed="false">ซ่อนหลังคา</button><button id="pins" aria-pressed="true">แสดงหมุด</button><button id="spin" aria-pressed="false">หมุนอัตโนมัติ</button></div>
+</div>
+<div id="stage"><div id="north" title="ทิศเหนือสมมติ −Z">▲ N</div></div>
+<div id="hud" role="status">กำลังโหลดโมเดล 3D จาก CDN…</div>
+</div>
+<div id="report"><nav><strong>รายงานตรวจแบบ</strong><a href="#views">ภาพทั้ง 6 มุม</a><a href="#compare">เทียบแบบ</a><a href="#tasks">รายการตรวจงาน</a></nav>
+<header><div><div><small>Project Inspection &amp; Construction Analysis</small>
+<h1>Pickleball Club &amp; Cafe</h1><p>สนามในร่ม 2 คอร์ต • สนามกลางแจ้ง 1 คอร์ต<br>คาเฟ่ 2 ชั้น • ห้องน้ำและล็อกเกอร์ • ลานจอดรถ</p></div>
+<div><strong>จุดที่ควรปรับปรุง 20 ข้อ</strong><div class="stats"><div><b>10</b>High · สูง</div><div><b>9</b>Medium · กลาง</div><div><b>1</b>Low · ต่ำ</div></div></div></div></header>
+<main><aside><b>ก่อนออกแบบก่อสร้าง</b> ให้ยืนยันผังจอดรถ แนวรั้ว ตำแหน่งห้องน้ำ และทิศทางคอร์ตในผังแม่บทเดียวกัน โดยเฉพาะมุม 6 ที่แสดงห้องน้ำข้างสนาม</aside>
+<section id="views"><div class="bar"><div><small>01 / Inspection gallery</small><h2>ตรวจแบบทั้ง 6 มุม</h2></div>เลือกภาพเพื่อดูขนาดใหญ่</div>
+<div class="grid">
+<article><button class="photo"><img src="Test%20%206%20Views/view1.jpeg" loading="lazy" alt="มุมมองด้านหน้าโครงการฝั่งถนน"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 01</span><h3>มุมมองด้านหน้าโครงการฝั่งถนน</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>โทนสถาปัตยกรรมส้มอิฐ-เขียวเข้ม (Terracotta &amp; Dark Green) แบ่งฝั่งซ้ายเป็นอาคารคาเฟ่โครงเหล็ก 2 ชั้น (ชั้นล่างผนังกระจกใส, ชั้น 2 ระเบียงเปิดโล่งพร้อมไฟราวปิงปองและผ้าใบขึงเชื่อมหลังคาสนาม, บันไดเหล็กภายนอก, โซนนั่งกลางแจ้งพร้อมร่มสนาม 2 คัน)</li>
+<li>ฝั่งขวาเป็นสนาม Pickleball ในร่ม 2 คอร์ต หลังคาโค้งโครงเหล็กถัก (Curved Steel Truss) มุงเมทัลชีทสีส้มอิฐ พัดลมเพดาน HVLS 2 ตัว ผนังฝั่งขวาติดบ้านข้างเคียงเป็นกำแพงก่ออิฐทาสีส้มอิฐครึ่งล่างต่อด้วยแผ่นโพลีคาร์บอเนตสีชาโครงเหล็ก ด้านหลังเห็นอาคารห้องน้ำอิฐช่องลม (กระจกกลม 4 บาน) และสนามกลางแจ้ง</li>
+<li>ด้านหน้ามีรั้วอิฐช่องลมสีส้มอิฐ ลานจอดรถคอนกรีตฝั่งซ้ายจอดแนวตั้ง 4 คัน + มอเตอร์ไซค์ 4 คัน ฝั่งขวาจอดขนานริมถนนนอกรั้ว 3 คัน มีเสาไฟฟ้าพร้อมหม้อแปลงติดมุมซ้ายหน้าโครงการ</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div>รถจอดขนานฝั่งขวาอยู่นอกแนวรั้วติดถนน เสี่ยงกีดขวางจราจรและอันตรายขณะเปิดประตู/ถอยรถ ควรปรับผังให้จอดภายในเขตที่ดินทั้งหมด</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div>เสาไฟฟ้าและหม้อแปลงอยู่ชิดทางเข้าลานจอดรถฝั่งซ้ายและสายไฟพาดหน้าอาคาร ควรวางระยะปลอดภัยและออกแบบป้ายโครงการให้ชัดเจนไม่ถูกบดบัง</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div>ช่องเปิดด้านหน้าของหลังคาโค้งสูงและโล่ง เสี่ยงฝนสาดและแดดส่องเข้าคอร์ต ควรเสริมกันสาดหรือแผงกรองแสง</div></div>
+</div></article>
+<article><button class="photo"><img src="Test%20%206%20Views/view2.jpeg" loading="lazy" alt="มุมมองมุมสูงภาพรวมผังโครงการ (Bird's-Eye View)"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 02</span><h3>มุมมองมุมสูงภาพรวมผังโครงการ (Bird's-Eye View)</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>ผังรวม 3 คอร์ต: สนามในร่ม 2 คอร์ตวางแนวตั้งใต้หลังคาโค้งเมทัลชีทสีส้มอิฐ และสนามกลางแจ้งด้านหลัง 1 คอร์ตวางแนวขวางคลุมด้วยผ้าใบขึงใบเรือ (Shade Sail) สีครีมขนาดใหญ่</li>
+<li>คาเฟ่ 2 ชั้นหลังคาเพิงหมาแหงนด้านซ้ายเชื่อมกับหลังคาโค้งด้วยผ้าใบขึงสามเหลี่ยม 2 ผืนเหนือโซนนั่งเล่น; อาคารห้องน้ำชั้นเดียวหลังคาเพิงหมาแหงนด้านขวาหลังสนามในร่ม (กระจกกลม 4 บาน, คอยล์ร้อนแอร์ CDU วางด้านข้าง)</li>
+<li>ลานจอดรถอยู่ในแนวรั้วอิฐช่องลมและประตูรั้วเหล็ก: ฝั่งซ้ายจอดแนวตั้ง 3 คัน + จอดขวาง 1 คัน + มอเตอร์ไซค์ 5-6 คัน และฝั่งขวาจอดขนานในรั้ว 3 คัน (รวม ~7 คัน)</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div><b>ผังไม่สอดคล้องกัน:</b> ลานจอดรถและรั้วใน view2 (จอดในรั้วมีประตู) ขัดแย้งกับ view1 (จอดนอกรั้ว) และ view3 (จอดเฉียง) ต้องสรุป Master Plan ให้ตรงกันก่อนเขียนแบบก่อสร้าง</div></div>
+<div class="issue"><span class="tag High">High</span><div><b>การระบายน้ำฝน:</b> รอยต่อระหว่างหลังคาโค้ง คาเฟ่ และผ้าใบขึง 3 ผืนไม่มีรางน้ำฝนและระบบรับน้ำชัดเจน น้ำฝนจะไหลลงลานนั่งเล่นและขอบสนาม</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>ที่จอดรถและจุดกลับรถ:</b> รถที่จอดขวางหน้าแถวมอเตอร์ไซค์กีดขวางการสัญจร และจำนวน ~7 คันอาจไม่เพียงพอสำหรับ 3 คอร์ต (12+ คน) + ลูกค้าคาเฟ่</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>ระยะร่นและเพื่อนบ้าน:</b> โครงการชิดบ้าน 2 ชั้นฝั่งขวาและบ้านด้านหลัง ควรตรวจสอบระยะร่นตามกฎหมายควบคุมอาคารและตำแหน่งเป่าลมร้อนของคอยล์ร้อนแอร์</div></div>
+</div></article>
+<article><button class="photo"><img src="Test%20%206%20Views/view3.jpeg" loading="lazy" alt="มุมมองจากระเบียงชั้น 2 คาเฟ่ลงสู่สนามและลานจอดรถ"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 03</span><h3>มุมมองจากระเบียงชั้น 2 คาเฟ่ลงสู่สนามและลานจอดรถ</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>ระเบียงชมสนามชั้น 2 ปูพื้นไม้เทียม WPC, เคาน์เตอร์บาร์ไม้ยาวตลอดแนวราวกันตกพร้อมเก้าอี้บาร์ขาเหล็ก, ราวกันตกโครงเหล็กสีเขียวเข้มกรุตาข่ายเหล็ก, ไฟราวปิงปองใต้หลังคาเมทัลชีท และผ้าใบขึงกันแดดด้านข้าง</li>
+<li>เห็นโครงเหล็กถักหลังคาโค้งพร้อมเชิงชายเมทัลชีทสีส้มอิฐ พัดลม HVLS 2 ตัว โคม Linear LED ผนังโพลีคาร์บอเนตสีชาฝั่งขวา; ด้านซ้ายไกลเห็นอาคารห้องน้ำอิฐช่องลม (กระจกทรงวงรี 2 บาน) และลานจอดรถด้านล่างจอดเฉียง 4 คัน + มอเตอร์ไซค์ 5 คัน</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div><b>แบบไม่สอดคล้องกัน:</b> ห้องน้ำแสดงกระจกทรงวงรี 2 บาน (ต่างจาก 4 บานทรงกลมใน view1/2/4/6) และลานจอดรถเป็นแบบจอดเฉียงต่างจาก view1/2</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>ความปลอดภัยของระเบียง:</b> เคาน์เตอร์บาร์ชิดราวกันตกมาก แก้วน้ำหรืออุปกรณ์กีฬาเสี่ยงตกใส่คนนั่งลานด้านล่างหรือรถที่จอดอยู่ ควรทำขอบกันตก (Lip) และขยับโต๊ะด้านล่างให้พ้นแนวตกหล่น</div></div>
+<div class="issue"><span class="tag Low">Low</span><div><b>กันฝนสาดบนระเบียง:</b> ระเบียงเปิดโล่งและมีช่องว่างระหว่างหลังคากับผ้าใบขึง ควรเพิ่มม่านม้วนใสกันฝนหรือยื่นชายคาเพื่อป้องกันพื้นไม้เทียมและลูกค้าเปียก</div></div>
+</div></article>
+<article><button class="photo"><img src="Test%20%206%20Views/view4.jpeg" loading="lazy" alt="มุมมองภายในสนามในร่ม 2 คอร์ต"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 04</span><h3>มุมมองภายในสนามในร่ม 2 คอร์ต</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>พื้นคอร์ตเคลือบอะคริลิก (Acrylic Sport Surface) โทนสีเขียวเข้ม-น้ำเงิน-ส้มอิฐ (Non-Volley Zone) ตีเส้นสีขาว มีตาข่ายกั้นกลางระหว่าง 2 คอร์ตแบบเตี้ย</li>
+<li>โครงสร้างหลังคาโค้งเหล็กถักช่วงกว้าง เสาเหล็กบนฐานตอม่อคอนกรีต พัดลม HVLS 2 ตัว โคม LED ใต้หลังคา; ฝั่งขวาเป็นกำแพงก่ออิฐส้มอิฐ + โพลีคาร์บอเนตสีชาสูงจรดโครงหลังคา ฝั่งซ้ายเปิดโล่งติดบันไดเหล็กและโซนคาเฟ่ ด้านหลังเป็นห้องน้ำอิฐช่องลม (กระจกกลม 4 บาน) และสนามกลางแจ้ง</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div><b>ระยะ Run-off และความปลอดภัย:</b> ระยะขอบสนามใกล้เสาเหล็ก ตอม่อคอนกรีต และผนังฝั่งขวาเกินไป เสี่ยงผู้เล่นชนบาดเจ็บ ควรหุ้มโฟมกันกระแทก (Column/Wall Padding) สูงอย่างน้อย 2 ม.</div></div>
+<div class="issue"><span class="tag High">High</span><div><b>ตาข่ายกั้นลูก:</b> ตาข่ายกั้นระหว่าง 2 คอร์ตเตี้ยเกินไป และฝั่งซ้ายติดโซนนั่งคาเฟ่ไม่มีตาข่ายกั้นสูง ลูก Pickleball จะกระเด็นรบกวนอีกคอร์ตและโดนลูกค้าคาเฟ่ ควรติดตั้งตาข่ายไนลอนสูง 3–4 ม.</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>แสงแดดและแสงสว่างกลางคืน:</b> แสงแดดยามเย็นส่องเฉียงเข้าตาผู้เล่นโดยตรง ควรเพิ่มม่านตาข่ายกรองแสง (Windscreen/Sunscreen) และเพิ่มจำนวน/ปรับตำแหน่งโคม LED แบบ Anti-Glare ให้ได้มาตรฐาน ≥ 300–500 Lux</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>เสียงสะท้อน:</b> โครงสร้างหลังคาเมทัลชีทและผนังโพลีคาร์บอเนตสะท้อนเสียงลูก Pickleball สูง ควรติดแผ่นซับเสียง (Acoustic Baffle/Panel) ใต้หลังคาและฝั่งติดบ้านข้างเคียง</div></div>
+</div></article>
+<article><button class="photo"><img src="Test%20%206%20Views/view5.jpeg" loading="lazy" alt="มุมมองจากสนามกลางแจ้งด้านหลังหันกลับหน้าโครงการ"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 05</span><h3>มุมมองจากสนามกลางแจ้งด้านหลังหันกลับหน้าโครงการ</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>สนามกลางแจ้ง 1 คอร์ต พื้นอะคริลิกสีเดียวกับด้านใน ขึงผ้าใบ Shade Sail สีครีมขนาดใหญ่ยึดกับเสาเหล็กกลมสูง ล้อมด้วยรั้วตาข่ายเหล็กและกำแพงสีส้มอิฐ</li>
+<li>มองย้อนกลับเห็นด้านหลังหลังคาโค้งเมทัลชีทสีส้มอิฐ (มีรางน้ำฝนและท่อลงที่มุมเสา), อาคารห้องน้ำอิฐช่องลมฝั่งซ้าย (กระจกวงรี 3 บาน), อาคารคาเฟ่ 2 ชั้นและบันไดเหล็กฝั่งขวา, และบ้านพักอาศัย 2 ชั้นติดฝั่งซ้ายที่มีแผงโพลีคาร์บอเนตสีชากั้นบนกำแพง</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div><b>ความไม่สอดคล้องของแบบ:</b> กระจกห้องน้ำใน view5 เป็นทรงวงรี 3 บาน (ไม่ตรงกับ view อื่น) และสัดส่วนตำแหน่งอาคารห้องน้ำ/คอร์ตต่างจาก view2</div></div>
+<div class="issue"><span class="tag High">High</span><div><b>ลูกบอลข้ามรั้วและเสียงรบกวนเพื่อนบ้าน:</b> สนามกลางแจ้งเปิดโล่งและอยู่ติดบ้าน 2 ชั้นฝั่งซ้ายมาก ไม่มีตาข่ายสูงกันลูกข้ามรั้ว ควรติดตั้ง Ball-stop Netting สูงรอบสนามและเสริมแนวกันเสียง</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>ประสิทธิภาพผ้าใบ Shade Sail:</b> ขึงสูงและเปิดโล่งทุกด้าน กันได้เฉพาะแดดเที่ยง กันแดดเช้า/เย็นและฝนไม่ได้ ควรออกแบบความลาดเอียง (Slope) แรงดึงฐานรากเสา และรางระบายน้ำรอบคอร์ตไม่ให้ขัง</div></div>
+</div></article>
+<article><button class="photo"><img src="Test%20%206%20Views/view6.jpeg" loading="lazy" alt="มุมมองทางเดินข้างสนามหน้าอาคารห้องน้ำ-ล็อกเกอร์"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 06</span><h3>มุมมองทางเดินข้างสนามหน้าอาคารห้องน้ำ-ล็อกเกอร์</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>โซนห้องน้ำ-ล็อกเกอร์ด้านขวา: เคาน์เตอร์อ่างล้างมือหินขัด (Terrazzo) 4 อ่าง พร้อมก๊อกน้ำสีดำ เครื่องจ่ายสบู่/ทิชชู่ กระจกวงกลมไฟ LED 4 บาน บนผนังอิฐช่องลมสีส้มอิฐ, ตู้ล็อกเกอร์เหล็กสีดำพร้อมม้านั่ง, ฝ้าไม้เทียมติดไฟดาวน์ไลท์, พื้นทางเดินคอนกรีต/กรวดล้าง</li>
+<li>โซนสนามในร่มด้านซ้าย: คอร์ตวางแนวขวางใต้หลังคาโค้งเหล็กถัก พัดลม HVLS 2 ตัว ไฟ Linear LED แนวยาว ผนังฝั่งซ้ายเป็นกำแพงส้มอิฐ + โพลีคาร์บอเนตสีชา มีรั้วตะแกรงเหล็กเตี้ยกั้นระหว่างคอร์ตกับทางเดิน</li>
+</ul></details><h4>จุดที่ควรปรับปรุง</h4><div class="issue"><span class="tag High">High</span><div><b>ผังขัดแย้งรุนแรง (Major Layout Conflict):</b> อาคารห้องน้ำ-ล็อกเกอร์ถูกย้ายมาอยู่ด้านข้างขนานกับสนามและคอร์ตหันแนวขวาง ซึ่งขัดแย้งกับ view1, 2, 4, 5 ที่ห้องน้ำอยู่ด้านหลังสนาม ต้องยืนยันผังที่ถูกต้องก่อนก่อสร้าง</div></div>
+<div class="issue"><span class="tag High">High</span><div><b>ความปลอดภัยทางเดินและ Universal Design:</b> พื้นทางเดินหน้าห้องน้ำมีสเต็ปต่างระดับข้างแนวเสา เสี่ยงสะดุดล้ม ไม่มีทางลาดรถเข็น และรั้วกั้นสนามสูงเพียงระดับเอว เสี่ยงลูกบอลกระเด็นใส่ผู้ใช้ห้องน้ำ ควรเพิ่มตาข่ายกั้นสูงและพื้นกันลื่น (Slip-resistant R10+)</div></div>
+<div class="issue"><span class="tag Medium">Medium</span><div><b>งานระบบและกันฝนสาด:</b> ท่อน้ำทิ้งใต้อ่างล้างมือเดินเปลือยควรทำแผงบังเพื่อความสวยงามและดูแลง่าย, ผนังอิฐช่องลมและโซนล็อกเกอร์เปิดโล่งเสี่ยงฝนสาด/ความชื้นเข้ากระจกไฟ LED ควรใช้อุปกรณ์ไฟฟ้ามาตรฐานกันน้ำ (IP44/IP65)</div></div>
+</div></article>
+</div></section>
+<section id="compare"><small>02 / Cross-view consistency</small><h2>เปรียบเทียบแบบแต่ละมุม</h2>
+<p>ช่องสีส้มแสดงจุดที่ต้องเทียบแบบเพิ่มเติม เครื่องหมาย — หมายถึงไม่มีข้อมูลในคำอธิบายมุมนั้น</p>
+<div class="sheet" tabindex="0"><table><thead><tr><th>หัวข้อตรวจ</th><th>มุม 1</th><th>มุม 2</th><th>มุม 3</th><th>มุม 4</th><th>มุม 5</th><th>มุม 6</th></tr></thead>
+<tbody><tr><th>ที่จอดรถ / รั้ว</th><td class="hot">ขวา 3 คันนอกรั้ว</td><td class="hot">ในรั้วมีประตู รวม 7 คัน</td><td class="hot">จอดเฉียง 4 คัน</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th>ห้องน้ำ</th><td>หลังสนาม</td><td>หลังสนามด้านขวา</td><td>ซ้ายไกลจากระเบียง</td><td>หลังสนาม</td><td class="hot">หลังสนาม สัดส่วนต่างจากมุม 2</td><td class="hot">ขนานข้างสนาม</td></tr>
+<tr><th>กระจก</th><td>กลม 4</td><td>กลม 4</td><td class="hot">วงรี 2</td><td>กลม 4</td><td class="hot">วงรี 3</td><td>กลม 4</td></tr>
+<tr><th>แนวคอร์ต</th><td>ในร่ม 2</td><td>ในร่มแนวตั้ง กลางแจ้งแนวขวาง</td><td>—</td><td>ในร่ม 2</td><td>กลางแจ้งด้านหลัง</td><td class="hot">ในร่มแนวขวาง</td></tr>
+<tr><th>ผ้าใบขึง</th><td>เชื่อมหลังคา</td><td>คาเฟ่ 2 ผืน สนาม 1 ผืน</td><td>ข้างระเบียง</td><td>—</td><td>ผืนใหญ่บนเสาสูง</td><td>—</td></tr></tbody></table></div></section>
+<section id="tasks"><div class="bar"><div><small>03 / Pre-construction checklist</small><h2>รายการตรวจงานก่อนก่อสร้าง</h2></div>
+<div class="filters"><button aria-pressed="true">ทั้งหมด</button><button aria-pressed="false">High</button><button aria-pressed="false">Medium</button><button aria-pressed="false">Low</button></div></div>
+<p>ใช้ข้อเสนอจากสรุปแบบเป็นรายการตรวจเบื้องต้น ให้ผู้ออกแบบยืนยันค่าทางเทคนิคและข้อกฎหมายก่อนใช้งานจริง</p>
+<div class="sheet pad"><strong id="count" aria-live="polite"></strong><progress max="20" value="0" aria-label="ความคืบหน้า"></progress><div id="list"></div></div></section></main>
+<dialog aria-label="ภาพขยาย"><button>ปิด ×</button></dialog>
+<script>
+const dialog=document.querySelector('dialog')
+document.querySelectorAll('.photo').forEach(btn=>btn.onclick=()=>{
+ const photo=btn.querySelector('img').cloneNode()
+ photo.loading='eager'
+ dialog.append(photo)
+ dialog.showModal()
+})
+dialog.onclick=()=>dialog.close()
+dialog.onclose=()=>dialog.querySelector('img')?.remove()
+const list=document.querySelector('#list'), filters=document.querySelectorAll('.filters button')
+const groups=['ผังจอดรถ','ไฟฟ้าและป้าย','กันฝนและแดด','ผังแม่บท','ระบายน้ำฝน','การสัญจร','กฎหมายอาคารและเพื่อนบ้าน','ตรวจแบบสถาปัตยกรรม','ความปลอดภัยระเบียง','กันฝน','ระยะปลอดภัย','ตาข่ายกั้นสนาม','แสงสว่าง','เสียงสะท้อน','ตรวจแบบสถาปัตยกรรม','เสียงและแนวเขต','โครงสร้างเสาและฐานราก · ตรวจแรงดึงผ้าใบและทางระบายน้ำ','ผังแม่บท','ความปลอดภัย · ตรวจทางลาดและพื้นต่างระดับ','สุขาภิบาลและไฟฟ้า']
+document.querySelectorAll('.issue').forEach((item,i)=>{
+ const row=document.createElement('label')
+ const box=document.createElement('input')
+ box.type='checkbox'
+ const key='pickle:v1:'+i+':'+item.textContent.slice(0,40)
+ try{box.checked=localStorage.getItem(key)==='1'}catch{}
+ box.onchange=()=>{
+  try{localStorage.setItem(key,box.checked?'1':'0')}catch{}
+  update()
+ }
+ const desc=item.lastElementChild.cloneNode(true)
+ const title=document.createElement('small')
+ title.textContent=item.closest('article').querySelector('.num').textContent+' · '+groups[i]
+ desc.prepend(title)
+ row.append(box,item.firstElementChild.cloneNode(true),desc)
+ list.append(row)
+})
+function update(){
+ const done=list.querySelectorAll(':checked').length
+ document.querySelector('progress').value=done
+ document.querySelector('#count').textContent='ตรวจแล้ว '+done+' / 20 ข้อ · แสดง '+list.querySelectorAll('label:not([hidden])').length+' ข้อ'
+}
+filters.forEach(btn=>btn.onclick=()=>{
+ filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+ for(const row of list.children) row.hidden=btn!==filters[0]&&row.querySelector('.tag').textContent!==btn.textContent
+ update()
+})
+update()
+</script></div>
+<script type="module">
+const $=id=>document.getElementById(id)
+const viewer=$('viewer'),stage=$('stage'),hud=$('hud'),angles=[...$('angles').children]
+const cameraPresets=[
+ [[-23,29,29],[0,1,0]],
+ [[-3,6.5,36],[-2,2.5,2]],
+ [[0,28,24],[0,0,-1]],
+ [[-8.5,4.6,5.2],[-1,3,-.8]],
+ [[6.3,3.2,14],[6.3,2,-6]],
+ [[-9.2,2.4,-14],[3,2.5,4]],
+ [[10.4,2,-8.8],[4.5,1.6,-12.2]]
+]
+// position, priority, camera, one-based inspection numbers, description
+const hotspots=[
+ [[5.5,1.8,13.5],'High',1,[1,4,6,8],'ยืนยันแนวรั้ว รูปแบบและจำนวนที่จอดรถในมุม 1–3'],
+ [[-11.2,5.8,16.2],'Medium',1,[2],'ตรวจระยะหม้อแปลงจากทางเข้าและสายไฟหน้าคาเฟ่'],
+ [[-5.5,4.3,1.5],'Medium',3,[9,10],'ทำขอบกันของตกที่บาร์และป้องกันฝนสาดระเบียง'],
+ [[-3.2,5.2,2],'High',2,[5,3],'ตรวจรางน้ำ ความลาดเอียงรอยต่อหลังคาและการกันฝนสาด'],
+ [[11.2,1.8,2.5],'High',4,[11],'ตรวจพื้นที่วิ่งเลยเส้นและหุ้มเสาและผนังสูง 2 ม.'],
+ [[4.75,1.4,2],'High',4,[12,13],'เพิ่มตาข่ายสูง 3–4 ม. ระหว่างคอร์ตและฝั่งคาเฟ่ ตรวจแสงในสนาม'],
+ [[11.8,3.6,-2.5],'Medium',4,[14,7],'ตรวจเสียงสะท้อนและระยะร่นฝั่งบ้านข้างเคียง'],
+ [[-5.25,3.2,-11.5],'High',5,[16,17],'เสริมตาข่ายกันลูกข้ามรั้ว ตรวจมุมบังแดดและการระบายน้ำผ้าใบ'],
+ [[6.8,2.2,-10.5],'High',6,[18,8,15,19,20],'ยืนยันตำแหน่งห้องน้ำและจำนวนกระจก ตรวจทางลาด ท่อ และระดับ IP']
+]
+const issues=[...document.querySelectorAll('.issue')]
+const expand=$('expand')
+expand.onclick=async()=>{
+ if(document.fullscreenElement) return document.exitFullscreen()
+ if(viewer.classList.contains('full')) viewer.classList.remove('full')
+ else try{await viewer.requestFullscreen()}catch{viewer.classList.add('full')}
+ syncSize()
+}
+function syncSize(){expand.textContent=document.fullscreenElement||viewer.classList.contains('full')?'ย่อจอ':'⛶ เต็มจอ'}
+document.addEventListener('fullscreenchange',syncSize)
+function offline(err){
+ console.warn(err)
+ hud.textContent='เปิด 3D ไม่ได้ กรุณาตรวจอินเทอร์เน็ตและ WebGL แล้วโหลดใหม่ ยังอ่านรายงานและใช้เช็กลิสต์ได้ตามปกติ'
+ viewer.querySelectorAll('button:not(#expand)').forEach(b=>b.disabled=true)
+}
+try{
+ const [T,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+ build(T,OrbitControls)
+}catch(err){offline(err)}
+function build(T,OrbitControls){
+ const V=(...args)=>new T.Vector3(...args)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.05,180)
+ const renderer=new T.WebGLRenderer({antialias:true})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.toneMapping=T.ACESFilmicToneMapping
+ scene.background=new T.Color('#dfe8ee')
+ stage.prepend(renderer.domElement)
+ const controls=new OrbitControls(camera,renderer.domElement)
+ Object.assign(controls,{enableDamping:true,maxPolarAngle:Math.PI/2-.03,minDistance:4,maxDistance:55,autoRotateSpeed:.65})
+ const sun=new T.DirectionalLight(0xffebcf,3)
+ sun.position.set(-24,32,22)
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:95})
+ sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.normalBias=.025
+ scene.add(sun,new T.HemisphereLight(0xf6fbff,0xe0d0bc,1.7))
+ const roof=new T.Group(),fans=[],steel='#1f3a30',clay='#b55033',white='#ffffff',cream='#dfd3b8'
+ scene.add(roof)
+ const materials=new Map(),cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,16,12)
+ function mesh(geo,color,x,y,z,parent=scene){
+  if(!materials.has(color))materials.set(color,color.isMaterial?color:new T.MeshStandardMaterial({color}))
+  const m=new T.Mesh(geo,materials.get(color))
+  m.position.set(x,y,z)
+  m.castShadow=m.receiveShadow=true
+  parent.add(m)
+  return m
+ }
+ function box(x,y,z,w,h,d,c,parent){
+  const m=mesh(cube,c,x,y,z,parent)
+  m.scale.set(w,h,d)
+  return m
+ }
+ function beam(a,b,r,c=steel,parent){
+  const delta=V(...b).sub(V(...a))
+  const m=box(...V(...a).lerp(V(...b),.5).toArray(),r,delta.length(),r,c,parent)
+  m.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize())
+ }
+ function sheet(points,c){
+  const geo=new T.BufferGeometry().setFromPoints(points.map(p=>V(...p)))
+  geo.setIndex(points.length===3?[0,1,2]:[0,1,2,0,2,3])
+  geo.computeVertexNormals()
+  mesh(geo,new T.MeshStandardMaterial({color:c,side:T.DoubleSide}),0,0,0,roof)
+ }
+ function screen(x,y,z,w,h,side=false,brick=false){
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=64
+  const ctx=tile.getContext('2d')
+  ctx.fillStyle=brick?clay:steel
+  ctx.fillRect(0,0,64,64)
+  const edge=brick?10:3
+  ctx.clearRect(edge,edge,64-edge*2,64-edge*2)
+  const map=new T.CanvasTexture(tile)
+  map.colorSpace=T.SRGBColorSpace
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.repeat.set(w/(brick ? .36:.12),h/(brick ? .28:.12))
+  const m=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,depthWrite:false}),x,y+h/2,z)
+  m.castShadow=false
+  if(side)m.rotation.y=Math.PI/2
+  for(const s of [-1,1])box(x+(side?0:s*w/2),y+h/2,z+(side?s*w/2:0),.075,h,.075,brick?clay:steel)
+  box(x,y+h,z,side ? .05:w,.05,side?w:.05,brick?clay:white)
+ }
+
+ box(0,-.16,0,24,.32,32,'#c4bfb4')
+ box(0,-.15,20,64,.24,8,'#555e62')
+ for(let x=-30;x<32;x+=4)box(x,0,20,2,.01,.12,'#ffc433')
+ box(16.5,4,0,7,8,14,white)
+ box(-11.5,4.5,16.5,.27,9,.27,'#898987')
+ box(-11.5,6,16.5,1.2,1.6,1,'#657578')
+ for(const y of [8,8.4,8.8])box(0,y,16.5,50,.035,.035,steel)
+ function court(x,z,out=false){
+  const w=out?5.2:5.5,d=out?10.8:12.2
+  function slab(a,b,y,u,v,c){box(x+(out?b:a),y,z+(out?a:b),out?v:u,.008,out?u:v,c)}
+  slab(0,0,.03,w,d,'#2e5d7b')
+  slab(0,0,.04,w,4.26,'#b85334')
+  for(const s of [-1,1]){
+   slab(s*w/2,0,.053,.052,d,white)
+   for(const b of [d/2,2.13])slab(0,b*s,.052,w,.052,white)
+   slab(0,s*(d/2+2.13)/2,.052,.05,d/2-2.13,white)
+  }
+  screen(x,.04,z,w+.4,.91,out)
+ }
+ box(4.75,.01,1.75,13.5,.02,15.5,'#2e6e68')
+ box(-5.25,.01,-11.5,12.5,.02,8,'#2e6e68')
+ court(1.5,1.75);court(8,1.75);court(-5.25,-11.5,true)
+ screen(4.75,0,1.75,15.5,1,true)
+ screen(-5.25,0,-15.6,12.6,2)
+ for(const x of [-11.55,1.05])screen(x,0,-11.5,8,2,true)
+ const sail=[[-11.55,5.5,-15.6],[1.05,4.8,-15.6],[1.05,5.5,-7.4],[-11.55,4.8,-7.4]]
+ for(const [x,h,z] of sail)box(x,h/2,z,.13,h,.13,steel)
+ sheet(sail,cream)
+ const arch=(i,z,drop=0)=>[4.75+6.95*(i/10-1),5.2+2.4*(1-(i/10-1)**2)-drop,z]
+ for(let i=0;i<20;i++){
+  sheet([arch(i,-6.2),arch(i+1,-6.2),arch(i+1,9.7),arch(i,9.7)],clay)
+  if(i%4===0)beam(arch(i,-6.2),arch(i,9.7),.09,steel,roof)
+ }
+ for(const z of [-6.2,-.9,4.4,9.7]){
+  for(const x of [-2.2,11.7]){
+   box(x,2.6,z,.19,5.2,.19,steel)
+   box(x,.3,z,.46,.6,.46,'#aaa9a3')
+  }
+  for(let i=0;i<20;i++){
+   for(const h of [.06,.43])beam(arch(i,z,h),arch(i+1,z,h),.08,steel,roof)
+   beam(arch(i,z,i%2*.43),arch(i+1,z,(i+1)%2*.43),.045,steel,roof)
+  }
+ }
+ const led=new T.MeshBasicMaterial({color:0xfff5da})
+ for(const x of [.7,8.8])for(const z of [-3,1.8,6.5])box(x,5.85,z,.13,.08,3.7,led,roof)
+ for(const z of [-1.5,5]){
+  const fan=new T.Group()
+  roof.add(fan);fans.push(fan)
+  fan.position.set(4.75,6.2,z)
+  box(4.75,6.9,z,.15,1.4,.15,steel,roof)
+  for(let j=0;j<3;j++)box(0,0,0,4.4,.05,.19,steel,fan).rotation.y=j*Math.PI/3
+ }
+ box(11.8,.9,1.75,.15,1.8,15.9,clay)
+ box(11.8,3.5,1.75,.09,3.4,15.9,new T.MeshStandardMaterial({color:0x5c4a3a,transparent:true,opacity:.55}))
+ for(const x of [-11.8,11.8])for(const z of [-15.8,10]){
+  box(x,3.6,z,.09,7.2,.09,steel)
+  box(x,7.2,z,.85,.32,.34,steel)
+  box(x,7.18,z-Math.sign(z)*.18,.76,.25,.04,led)
+ }
+ // Café
+ box(-8.25,1.5,1,5.5,3,11,new T.MeshStandardMaterial({color:0x90bac1,transparent:true,opacity:.45}))
+ box(-8.25,3,1,5.5,.17,11,'#ab7953')
+ for(const x of [-11,-5.5])for(const z of [-4.5,1,6.5])box(x,2.95,z,.13,5.9,.13,steel)
+ box(-8.25,6.1,1,5.85,.14,11.5,clay,roof).rotation.z=-.108
+ screen(-5.5,3,1,11,1,true)
+ for(const z of [-4.5,6.5])screen(-8.25,3,z,5.5,1)
+ box(-5.75,4,1,.55,.08,10,'#97603a')
+ for(let i=0;i<18;i++){
+  box(-5.05,3-i/6,3+i*.21,.9,.09,.24,steel)
+  mesh(ball,led,-5.68,5.42,-4+i*.6,roof).scale.setScalar(.075)
+ }
+ beam([-5.68,5.5,-4],[-5.68,5.5,6.2],.024,steel,roof)
+ for(const z of [-1,2.5,6]){
+  box(-3.8,1.2,z,.055,2.4,.055,steel)
+  mesh(new T.ConeGeometry(1.18,.46,10),cream,-3.8,2.4,z)
+  mesh(new T.CylinderGeometry(.59,.59,.1,16),white,-3.8,.8,z)
+  for(const s of [-1,1])box(-3.8,.24,z+s*.88,.45,.48,.45,'#ab7953')
+ }
+ for(const z of [-4.5,1])sheet([[-5.5,4.6,z],[-2.2,4.6,z+2.7],[-5.5,4.6,z+5.5]],cream)
+ // Locker block and parking
+ box(6.85,1.7,-13.12,8.7,3.4,4.75,clay)
+ box(6.85,3.45,-13,9,.14,5.4,steel)
+ screen(6.85,0,-10.55,8.7,3.4,false,true)
+ box(5.8,.84,-10.25,6,.18,.7,'#d5cdbf')
+ for(const x of [3.6,5.05,6.5,7.95]){
+  mesh(new T.CircleGeometry(.49,32),led,x,1.95,-10.45)
+  mesh(new T.CircleGeometry(.434,32),'#92acb1',x,1.95,-10.43)
+  mesh(new T.CylinderGeometry(.31,.23,.16,24),white,x,1,-10.2)
+ }
+ for(let i=0;i<4;i++)box(9.2+i*.48,1,-10.2,.45,2,.56,'#242c2e')
+ box(11.4,.6,-12.5,.72,1.2,1.35,white)
+ for(const z of [9.8,15.8]){
+  screen(5.8,0,z,12,1.4,false,true)
+  screen(-9,0,z,6,1.4,false,true)
+ }
+ for(let i=0;i<7;i++){
+  const x=i<4?-10.6+i*2.3:1.4+(i-4)*4.15,z=i<4?12.8:13.5
+  const car=new T.Group()
+  scene.add(car);car.position.set(x,0,z)
+  if(i>=4)car.rotation.y=Math.PI/2
+  box(0,.58,0,1.75,.69,3.96,[white,'#728588','#ac5944','#e1dace'][i%4],car)
+  box(0,1.13,0,1.55,.57,2.32,'#344957',car)
+  box(0,1.44,0,1.55,.07,2.26,'#ced3d1',car)
+  for(const a of [-1,1])for(const b of [-1,1])mesh(new T.CylinderGeometry(.31,.31,.18,12),steel,a*.84,.32,b*1.25,car).rotation.z=Math.PI/2
+ }
+ for(let i=0;i<5;i++){
+  const x=-3.1+i*.59
+  box(x,.64,11,.38,.44,1.45,steel)
+  for(const z of [10.4,11.6])mesh(new T.CylinderGeometry(.26,.26,.13,12),steel,x,.27,z).rotation.z=Math.PI/2
+  box(x,1,11.5,.5,.08,.08,clay)
+ }
+
+ let motion,locked=false,show=true
+ const hint='ลากเพื่อหมุน • เลื่อนล้อเพื่อซูม • ลากปุ่มขวาเพื่อแพน • เลือกหมุดเพื่อตรวจงาน'
+ const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on))
+ function cancel(){
+  motion=null;locked=false
+  angles.forEach(b=>pressed(b,false))
+  controls.autoRotate=false;pressed($('spin'),false)
+ }
+ controls.addEventListener('start',cancel)
+ function go(n,pin=-1,instant=false){
+  cancel()
+  angles.forEach((b,i)=>pressed(b,n===i))
+  const [pos,target]=cameraPresets[n]
+  motion={start:performance.now(),from:camera.position.clone(),at:controls.target.clone(),to:V(...pos),end:V(...target),duration:instant?1:1050}
+  hud.textContent=hint
+  document.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'))
+  markers.forEach(({button},i)=>pressed(button,i===pin))
+  if(pin<0)return
+  const [,level,,ids,text]=hotspots[pin]
+  hud.textContent='P'+(pin+1)+' · '+level+' · '+text+' / ข้อ '+ids.join(', ')
+  document.querySelector('.filters button').click()
+  for(const id of ids){
+   issues[id-1].classList.add('focus')
+   $('list').children[id-1].classList.add('focus')
+  }
+  issues[ids[0]-1].scrollIntoView({behavior:'smooth',block:'center'})
+ }
+ const markers=hotspots.map(([pos,level,n,ids,text],i)=>{
+  const tone={High:'#c93b1d',Medium:'#d98a12',Low:'#1d7a52'}[level]
+  const orb=mesh(ball,new T.MeshStandardMaterial({color:tone,emissive:tone,emissiveIntensity:2}),...pos)
+  orb.scale.setScalar(.15)
+  const button=document.createElement('button')
+  button.className='pin'
+  button.textContent='P'+(i+1)
+  button.title=text
+  button.style.setProperty('--tone',tone)
+  button.onclick=()=>go(n,i)
+  stage.append(button)
+  return {button,orb}
+ })
+ angles.forEach((b,i)=>b.onclick=()=>go(i))
+ document.querySelectorAll('article .pad').forEach((pad,i)=>{
+  const b=document.createElement('button')
+  b.className='jump';b.textContent='ดูมุมนี้ใน 3D'
+  b.onclick=()=>{go(i+1);if(innerWidth<1024)viewer.scrollIntoView({behavior:'smooth'})}
+  pad.prepend(b)
+ })
+ $('xray').onclick=()=>pressed($('xray'),!(roof.visible=!roof.visible))
+ $('pins').onclick=()=>{
+  show=!show;pressed($('pins'),show)
+  markers.forEach(m=>m.orb.visible=show)
+ }
+ $('spin').onclick=()=>{
+  const on=!controls.autoRotate
+  cancel();controls.autoRotate=on;pressed($('spin'),on)
+ }
+ $('reset').onclick=()=>go(0)
+ let width = stage.clientWidth || 1, height = stage.clientHeight || 1
+ function resizeStage(){
+  width=stage.clientWidth||1;height=stage.clientHeight||1
+  renderer.setSize(width,height,false)
+  camera.aspect=width/height
+  camera.fov=Math.max(62,Math.min(105,2*Math.atan(.54/camera.aspect)*180/Math.PI))
+  camera.updateProjectionMatrix()
+ }
+ resizeStage()
+ new ResizeObserver(resizeStage).observe(stage)
+ go(0,-1,true)
+ const projected=V(),clock=new T.Clock()
+ renderer.setAnimationLoop(()=>{
+  const dt=Math.min(.08,clock.getDelta())
+  fans.forEach(f=>f.rotation.y+=dt*.65)
+  // Preserve preset targets even when their elevation exceeds the manual orbit limit.
+  if(motion){
+   const t=Math.min(1,(performance.now()-motion.start)/motion.duration),k=t*t*(3-2*t)
+   camera.position.lerpVectors(motion.from,motion.to,k)
+   controls.target.lerpVectors(motion.at,motion.end,k)
+   camera.lookAt(controls.target)
+   if(t===1){motion=null;locked=true}
+  }else if(!locked)controls.update(dt)
+  renderer.render(scene,camera)
+  $('north').style.transform='rotate('+Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z)+'rad)'
+  const used=[]
+  for(const {button,orb} of markers){
+   const v=projected.copy(orb.position).project(camera)
+   button.hidden=!show||Math.abs(v.z)>1||Math.abs(v.x)>1||Math.abs(v.y)>1
+   if(button.hidden)continue
+   const x=Math.max(16,Math.min(width-16,(1+v.x)*width/2))
+   let y=Math.max(16,Math.min(height-16,(1-v.y)*height/2))
+   const step=y>height/2?-33:33
+   while(used.some(([a,b])=>Math.hypot(x-a,y-b)<32))y+=step
+   used.push([x,y])
+   button.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'
+  }
+ })
+}
+</script></html>
