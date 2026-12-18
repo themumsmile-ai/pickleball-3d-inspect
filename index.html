@@ -53,6 +53,8 @@ canvas{display:block;width:100%;height:100%}
 #stage .pin{position:absolute;top:0;left:0;width:32px;height:32px;padding:0;background:var(--tone);color:white;border:2px solid white;font:bold 13px Arial;box-shadow:0 2px 8px #0005,0 0 15px var(--tone)}
 .pin:hover,.pin[aria-pressed=true]{outline:3px solid #193b31;z-index:1}
 #north{position:absolute;right:14px;top:14px;background:#ffffffdc;border-radius:50%;width:44px;text-align:center;font:bold 14px/44px Arial;pointer-events:none}
+#resetCamera{position:absolute;left:14px;bottom:14px;z-index:10;background:#103c32;color:white;border:none;border-radius:24px;padding:6px 12px;font:bold 13px Tahoma,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0005}
+#resetCamera:hover{background:#a83f20}
 .jump{float:right;background:#ecf3ef}
 .issue.focus,label.focus{background:#fff0d7;box-shadow:inset 4px 0 #c34d22;padding-left:10px}
 @media(max-width:1023px){
@@ -67,7 +69,7 @@ body{display:block}#viewer{position:relative;height:50vh}
 <div id="angles"><button>Overview</button><button>View 1</button><button>View 2</button><button>View 3</button><button>View 4</button><button>View 5</button><button>View 6</button></div>
 <div><button id="xray" aria-pressed="false">ซ่อนหลังคา</button><button id="pins" aria-pressed="true">แสดงหมุด</button><button id="spin" aria-pressed="false">หมุนอัตโนมัติ</button></div>
 </div>
-<div id="stage"><div id="north" title="ทิศเหนือสมมติ −Z">▲ N</div></div>
+<div id="stage"><div id="north" title="ทิศเหนือสมมติ −Z">▲ N</div><button id="resetCamera">Reset Camera</button></div>
 <div id="hud" role="status">กำลังโหลดโมเดล 3D จาก CDN…</div>
 </div>
 <div id="report"><nav><strong>รายงานตรวจแบบ</strong><a href="#views">ภาพทั้ง 6 มุม</a><a href="#compare">เทียบแบบ</a><a href="#tasks">รายการตรวจงาน</a></nav>
@@ -449,6 +451,7 @@ function build(T,OrbitControls){
   cancel();controls.autoRotate=on;pressed($('spin'),on)
  }
  $('reset').onclick=()=>go(0)
+ $('resetCamera').onclick=()=>go(0)
  let width = stage.clientWidth || 1, height = stage.clientHeight || 1
  function resizeStage(){
   width=stage.clientWidth||1;height=stage.clientHeight||1
