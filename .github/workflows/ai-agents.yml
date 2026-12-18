@@ -89,8 +89,8 @@ jobs:
       - name: Phase 2 - GPT-6.3 Astra Execution
         timeout-minutes: 8
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPEN_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.OPEN_API_KEY }}
           TASK_INPUT: ${{ inputs.task }}
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
