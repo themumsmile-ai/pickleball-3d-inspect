@@ -28,7 +28,6 @@ permissions:
 
 env:
   GEMINI_MODEL: "gemini-3.5-flash-lite"
-  ASTRA_MODEL: "gpt-6.3-astra"
   GEMINI_CLI_TRUST_WORKSPACE: "true"
 
 jobs:
@@ -46,29 +45,9 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Codex & Gemini CLI
+      - name: Install Gemini CLI
         run: |
-          npm install -g @openai/codex @google/gemini-cli
-
-      - name: Configure Codex
-        env:
-          TIER_LEVEL: ${{ inputs.tier }}
-        run: |
-          mkdir -p ~/.codex
-          if [ "$TIER_LEVEL" = "tier1" ]; then
-            EFFORT="low"
-          elif [ "$TIER_LEVEL" = "tier2" ]; then
-            EFFORT="medium"
-          else
-            EFFORT="high"
-          fi
-
-          cat <<EOF > ~/.codex/config.toml
-          model = "${ASTRA_MODEL}"
-          model_reasoning_effort = "${EFFORT}"
-          approval_policy = "never"
-          sandbox_mode = "workspace-write"
-          EOF
+          npm install -g @google/gemini-cli
 
       - name: Phase 1 - Gemini Planning (Tier 2 & 3 Only)
         if: inputs.tier != 'tier1'
@@ -80,40 +59,21 @@ jobs:
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::ไม่พบค่า GEMINI_API_KEY ใน GitHub Secrets"
-            exit 1
-          fi
           gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน GEMINI.md และอ่านเฉพาะไฟล์: ${TARGET_FILES} (ห้ามเปิดอ่านรูปภาพในโฟลเดอร์ Test  6 Views และห้ามแก้โค้ดเอง) เขียนแผนงานระดับ ${TIER_LEVEL} ลง SPEC.md แบบกระชับไม่เกิน 15 บรรทัด สำหรับงาน: ${TASK_INPUT}"
 
-      - name: Phase 2 - GPT-6.3 Astra Execution
-        timeout-minutes: 8
+      - name: Phase 2 - Gemini Execution
+        timeout-minutes: 5
         env:
-          OPENAI_API_KEY: ${{ secrets.OPEN_API_KEY }}
-          CODEX_API_KEY: ${{ secrets.OPEN_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
           TASK_INPUT: ${{ inputs.task }}
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
-            echo "::error::ไม่พบค่า OPENAI_API_KEY ใน GitHub Secrets"
-            exit 1
-          fi
-
-          HELP=$(codex exec --help 2>&1 || true)
-          EXTRA_FLAGS=""
-          if echo "$HELP" | grep -q -- "--dangerously-bypass-approvals-and-sandbox"; then
-            EXTRA_FLAGS="--dangerously-bypass-approvals-and-sandbox"
-          elif echo "$HELP" | grep -q -- "--sandbox"; then
-            EXTRA_FLAGS="--sandbox workspace-write"
-          fi
-
           if [ "$TIER_LEVEL" = "tier1" ]; then
-            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
-          elif [ "$TIER_LEVEL" = "tier2" ]; then
-            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
+            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
           else
-            codex exec $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
+            gemini --skip-trust -m "$GEMINI_MODEL" --yolo -p "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
           fi
 
       - name: Phase 3 - Gemini Audit (Tier 2 & 3 Only)
@@ -156,10 +116,10 @@ jobs:
             echo "## งานที่สั่ง (${TIER_LEVEL})"
             echo "${TASK_INPUT}"
             echo ""
-            echo "## สรุปจาก GPT-6.3 Astra (HANDOFF.md)"
+            echo "## สรุปการแก้ไข (HANDOFF.md)"
             cat HANDOFF.md 2>/dev/null || echo "- ไม่มีข้อมูล -"
             echo ""
-            echo "## ผลตรวจจาก Gemini (REVIEW.md)"
+            echo "## ผลตรวจ (REVIEW.md)"
             cat REVIEW.md 2>/dev/null || echo "- ข้ามขั้นตอนตรวจ (Tier 1) -"
           } > pr_body.md
 
