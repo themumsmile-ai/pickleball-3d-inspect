@@ -53,28 +53,31 @@ canvas{display:block;width:100%;height:100%}
 #stage .pin{position:absolute;top:0;left:0;width:32px;height:32px;padding:0;background:var(--tone);color:white;border:2px solid white;font:bold 13px Arial;box-shadow:0 2px 8px #0005,0 0 15px var(--tone)}
 .pin:hover,.pin[aria-pressed=true]{outline:3px solid #193b31;z-index:1}
 #north{position:absolute;right:14px;top:14px;background:#ffffffdc;border-radius:50%;width:44px;text-align:center;font:bold 14px/44px Arial;pointer-events:none}
+#reset{position:absolute;left:14px;bottom:14px;z-index:2;font-size:13px;padding:6px 13px;font-weight:bold;background:#ffffffec;color:#173d34;box-shadow:0 2px 10px #0003}
+#reset:hover{background:#17463b;color:white}
 .jump{float:right;background:#ecf3ef}
 .issue.focus,label.focus{background:#fff0d7;box-shadow:inset 4px 0 #c34d22;padding-left:10px}
 @media(max-width:1023px){
 body{display:block}#viewer{position:relative;height:50vh}
 .tools{padding:6px}.tools button{font-size:clamp(10px,2.8vw,13px);padding:4px}.tools strong{font-size:13px}
 #hud{font-size:12px;padding:5px 10px}#stage .pin{width:25px;height:25px;font-size:11px}
+#reset{left:10px;bottom:10px;font-size:12px;padding:4px 10px}
 }
 </style>
 <div id="viewer">
 <div class="tools">
-<div><strong>มุมมอง 6 Views</strong><button id="reset">↺ Reset View</button><button id="expand">⛶ เต็มจอ</button></div>
+<div><strong>มุมมอง 6 Views</strong><button id="expand">⛶ เต็มจอ</button></div>
 <div id="angles"><button>Overview</button><button>View 1</button><button>View 2</button><button>View 3</button><button>View 4</button><button>View 5</button><button>View 6</button></div>
 <div><button id="xray" aria-pressed="false">ซ่อนหลังคา</button><button id="pins" aria-pressed="true">แสดงหมุด</button><button id="spin" aria-pressed="false">หมุนอัตโนมัติ</button></div>
 </div>
-<div id="stage"><div id="north" title="ทิศเหนือสมมติ −Z">▲ N</div></div>
+<div id="stage"><div id="north" title="ทิศเหนือสมมติ −Z">▲ N</div><button id="reset">↺ Reset View</button></div>
 <div id="hud" role="status">กำลังโหลดโมเดล 3D จาก CDN…</div>
 </div>
 <div id="report"><nav><strong>รายงานตรวจแบบ</strong><a href="#views">ภาพทั้ง 6 มุม</a><a href="#compare">เทียบแบบ</a><a href="#tasks">รายการตรวจงาน</a></nav>
 <header><div><div><small>Project Inspection &amp; Construction Analysis</small>
 <h1>Pickleball Club &amp; Cafe</h1><p>สนามในร่ม 2 คอร์ต • สนามกลางแจ้ง 1 คอร์ต<br>คาเฟ่ 2 ชั้น • ห้องน้ำและล็อกเกอร์ • ลานจอดรถ</p></div>
 <div><strong>จุดที่ควรปรับปรุง 20 ข้อ</strong><div class="stats"><div><b>10</b>High · สูง</div><div><b>9</b>Medium · กลาง</div><div><b>1</b>Low · ต่ำ</div></div></div></div></header>
-<main><aside><b>ก่อนออกแบบก่อสร้าง</b> ให้ยืนยันผังจอดรถ แนวรั้ว ตำแหน่งห้องน้ำ และทิศทางคอร์ตในผังแม่บทเดียวกัน โดยเฉพาะมุม 6 ที่แสดงห้องน้ำข้างสนาม</aside>
+<main><aside><b>ก่อนออกแบบก่อสร้าง</b> ให้ยืนยันผังจอดรถ แนวรั้ว ตำแหน่งห้องน้ำ และทิศทางคอร์ตในผังแม่บท</aside>
 <section id="views"><div class="bar"><div><small>01 / Inspection gallery</small><h2>ตรวจแบบทั้ง 6 มุม</h2></div>เลือกภาพเพื่อดูขนาดใหญ่</div>
 <div class="grid">
 <article><button class="photo"><img src="Test%20%206%20Views/view1.jpeg" loading="lazy" alt="มุมมองด้านหน้าโครงการฝั่งถนน"><span>ขยายภาพ ↗</span></button><div class="pad"><span class="num">View 01</span><h3>มุมมองด้านหน้าโครงการฝั่งถนน</h3><details open><summary>รายละเอียดงานก่อสร้าง</summary><ul><li>โทนสถาปัตยกรรมส้มอิฐ-เขียวเข้ม (Terracotta &amp; Dark Green) แบ่งฝั่งซ้ายเป็นอาคารคาเฟ่โครงเหล็ก 2 ชั้น (ชั้นล่างผนังกระจกใส, ชั้น 2 ระเบียงเปิดโล่งพร้อมไฟราวปิงปองและผ้าใบขึงเชื่อมหลังคาสนาม, บันไดเหล็กภายนอก, โซนนั่งกลางแจ้งพร้อมร่มสนาม 2 คัน)</li>
