@@ -29,6 +29,7 @@ permissions:
 env:
   GEMINI_MODEL: "gemini-4-neon"
   ASTRA_MODEL: "gpt-6.3-astra"
+  GEMINI_CLI_TRUST_WORKSPACE: "true"
 
 jobs:
   run-agents:
