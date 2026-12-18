@@ -1,0 +1,9 @@
+Test  6 Views/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.glb
+*.gltf
+node_modules/
+.git/
