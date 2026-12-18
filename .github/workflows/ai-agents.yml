@@ -55,20 +55,21 @@ jobs:
           mkdir -p ~/.codex
           cat <<EOF > ~/.codex/config.toml
           model = "${ASTRA_MODEL}"
-          reasoning_effort = "medium"
+          model_reasoning_effort = "medium"
           approval_policy = "never"
+          sandbox_mode = "workspace-write"
 
           [profiles.fast]
           model = "${ASTRA_MODEL}"
-          reasoning_effort = "low"
+          model_reasoning_effort = "low"
 
           [profiles.std]
           model = "${ASTRA_MODEL}"
-          reasoning_effort = "medium"
+          model_reasoning_effort = "medium"
 
           [profiles.deep]
           model = "${ASTRA_MODEL}"
-          reasoning_effort = "high"
+          model_reasoning_effort = "high"
           EOF
 
       - name: Phase 1 - Gemini Planning (Tier 2 & 3 Only)
@@ -86,16 +87,25 @@ jobs:
       - name: Phase 2 - GPT-6.3 Astra Execution
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           TASK_INPUT: ${{ inputs.task }}
           TARGET_FILES: ${{ inputs.target_files }}
           TIER_LEVEL: ${{ inputs.tier }}
         run: |
+          HELP=$(codex exec --help 2>&1 || true)
+          EXTRA_FLAGS=""
+          if echo "$HELP" | grep -q -- "--dangerously-bypass-approvals-and-sandbox"; then
+            EXTRA_FLAGS="--dangerously-bypass-approvals-and-sandbox"
+          elif echo "$HELP" | grep -q -- "--sandbox"; then
+            EXTRA_FLAGS="--sandbox workspace-write"
+          fi
+
           if [ "$TIER_LEVEL" = "tier1" ]; then
-            codex exec -p fast --full-auto "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
+            codex exec -p fast $EXTRA_FLAGS "อ่าน AGENTS.md แล้วแก้เฉพาะไฟล์ ${TARGET_FILES} ตามงานนี้: ${TASK_INPUT} (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) เสร็จแล้วสรุปลง HANDOFF.md ไม่เกิน 6 บรรทัด"
           elif [ "$TIER_LEVEL" = "tier2" ]; then
-            codex exec -p std --full-auto "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
+            codex exec -p std $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md แล้วแก้เฉพาะไฟล์ที่ระบุให้ครบ (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจ syntax ให้ผ่าน แล้วสรุปลง HANDOFF.md ไม่เกิน 8 บรรทัด"
           else
-            codex exec -p deep --full-auto "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
+            codex exec -p deep $EXTRA_FLAGS "อ่าน AGENTS.md และ SPEC.md อย่างละเอียด ลงมือแก้ให้ครบทุก Edge case (ห้ามเปิดอ่านไฟล์รูปใน Test  6 Views) ตรวจความถูกต้องทั้งหมด แล้วสรุปลง HANDOFF.md ไม่เกิน 10 บรรทัด"
           fi
 
       - name: Phase 3 - Gemini Audit (Tier 2 & 3 Only)
